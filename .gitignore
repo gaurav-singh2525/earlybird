@@ -1,0 +1,44 @@
+# --- Secrets: never commit. The repo is public. ---
+.env
+.env.*
+!.env.example
+# Wrangler's local secrets file for `wrangler dev`
+.dev.vars
+*.pem
+*.key
+
+# --- Go (pipeline/) ---
+/pipeline/bin/
+*.test
+*.out
+coverage.html
+
+# --- Node (worker/, web/) ---
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# --- Python (agent/, scripts/) ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Local dev data (MinIO volumes, scratch runs) ---
+/.local/
+/tmp/
+
+# --- Editors / OS ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.swp
+
+# --- Claude Code personal settings ---
+.claude/settings.local.json
