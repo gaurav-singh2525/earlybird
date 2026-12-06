@@ -40,7 +40,9 @@ __pycache__/
 .DS_Store
 *.swp
 
-# --- Claude Code: personal, local-only (not published) ---
+# --- Personal coding-agent instructions and settings ---
+# Each developer's agent workflow is their own; committing it would load it
+# into every contributor's agent. Shared rules live in README.md.
 .claude/settings.local.json
 CLAUDE.md
 CLAUDE.local.md

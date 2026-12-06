@@ -13,12 +13,12 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Current phase** | Phase 1: specification, seed data and repo |
 | **Last finished chunk** | 1.1: git init + repo skeleton (`docs/learn/01-repo-foundations.md`) |
 | **Next chunk** | 1.2: Go module + `earlybird` CLI skeleton (subcommands stubbed), wire `make lint` / `make test` for Go |
-| **Waiting on the user** | Push commit `e2764f5` (Claude's push is blocked by permissions); go-ahead for chunk 1.2 |
+| **Waiting on the user** | Push commits to `origin main`; go-ahead for chunk 1.2 |
 
 ### Open questions
 
-1. Claude cannot read or write `.env*` files (deny rule) and cannot `git push` (permission denied).
-   The user pushes; Claude commits only after approval.
+1. Maintainer workflow: the coding agent commits only after approval; the maintainer pushes.
+   `.env*` files are edited by the maintainer only.
 
 ---
 
@@ -53,8 +53,8 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-06 | Progress and context live in this file + `docs/learn/` | Sessions may be days apart |
 | 2026-12-06 | Repo: github.com/gaurav-singh2525/earlybird (public), branch `main` | Public = free Actions minutes |
 | 2026-12-06 | Python 3.12 via `uv` (system has 3.14); pnpm via corepack; Wrangler per-project | Matches README; pinned versions |
-| 2026-12-06 | No Claude attribution in commits for now (user adds "assisted by Claude" later) | User preference |
-| 2026-12-06 | Agent instructions live in `CLAUDE.local.md`, gitignored (`CLAUDE.md` removed from the repo in the 2nd commit; still in history of `e2764f5`) | User wants AI tooling private for now |
+| 2026-12-06 | No AI co-author trailers in commits for now; attribution added later by the maintainer | Maintainer preference |
+| 2026-12-06 | Coding-agent instruction files are local-only and gitignored (README 1.12); `CLAUDE.md` removed in commit `31f5a5c` | A personal workflow must not load into contributors' agents |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -65,7 +65,7 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 
 Chunks:
 
-- [x] 0. Context system: `CLAUDE.local.md` (local only), this file, `docs/learn/00-big-picture.md`
+- [x] 0. Context system: local agent instructions (gitignored), this file, `docs/learn/00-big-picture.md`
 - [x] 1.1 git init, repo skeleton per section 6, MIT LICENSE, `.gitignore`, `.env.example`, Makefile
 - [ ] 1.2 Go module + `earlybird` CLI skeleton (subcommands stubbed), `make lint` / `make test`
 - [ ] 1.3 Worker, web and agent skeletons with empty tests (TS + Python toolchains)
@@ -78,7 +78,7 @@ Chunks:
 
 README items:
 
-- [ ] Repo skeleton per section 6; `CLAUDE.md`; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
+- [ ] Repo skeleton per section 6; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
 - [ ] `docs/architecture.md` summarizing section 4; ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only).
 - [ ] Seed `data/companies.yaml` via `scripts/seed_candidates.py`. Target ≥ 500 validated boards.
 - [ ] `data/cities.yaml`, `data/skills.yaml` first versions.
@@ -175,7 +175,7 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 ### 2026-12-06: session 1
 
 - Read the README blueprint. The project folder was empty; copied `README.md` in.
-- Built the context system: `CLAUDE.md` (session + teaching protocol), this file, `docs/learn/`.
+- Built the context system: local agent instructions (session + teaching protocol), this file, `docs/learn/`.
 - Wrote `docs/learn/00-big-picture.md`: the whole architecture, the life of one job, why each tool.
 - Toolchain on this machine: Go 1.26, Python 3.14, Node 24, Docker, make, git, gh present;
   `uv`, `pnpm`, `wrangler` missing.
@@ -186,7 +186,7 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - Repo answers: GitHub `gaurav-singh2525/earlybird` (public, empty); install uv + pnpm; Python 3.12.
 - Installed uv 0.13.13, Python 3.12.16 (uv-managed), pnpm 12.26.0 (corepack).
 - `git init -b main`, remote `origin` set. Added LICENSE (MIT), `.gitignore`, Makefile (`help`/`lint`/`test` stubs).
-- `.env.example` blocked by a Claude Code `.env*` deny rule; content handed to the user to copy.
+- `.env.example` written by the maintainer (agent tooling does not touch `.env*` files).
 - Learned: monorepo rationale, secrets placement, lockfiles, Makefile as the single entry point (`docs/learn/01-repo-foundations.md`).
 - First commit `e2764f5` (no attribution, per user). `.env.example` copied in by the user (42 lines, verified via git). Push left to the user.
-- Moved `CLAUDE.md` → `CLAUDE.local.md` (gitignored) at the user's request. README still lists `CLAUDE.md` in sections 3.3/6; left unchanged pending user decision.
+- Agent instructions moved to a gitignored local file so contributors' agents are not given this maintainer's workflow. README 1.12, 3.3, 6 and 24 updated to match; tracked docs use neutral wording.

@@ -58,7 +58,8 @@ This README is the **complete build blueprint**. It is written so an AI coding a
 9. **No auto-apply.** Earlybird links to official application pages. It never submits anything on a user's behalf.
 10. **Secrets never go in the repo.** The repo is public (required for free Actions minutes). All secrets live in GitHub Actions secrets and Cloudflare secrets. Provide `.env.example` with placeholders.
 11. **When a step needs a human** (accounts, tokens, bot creation, labeling, outreach; section 27), prepare everything you can (scripts, instructions in `docs/setup/`), then stop and ask.
-12. **Keep this README the source of truth.** If the implementation forces a design change, update the relevant section in the same commit and record an ADR.
+12. **Keep coding-agent instruction files local.** Files such as `CLAUDE.md` / `CLAUDE.local.md` describe one maintainer's personal workflow and are gitignored, so they never load into a contributor's agent. Shared rules belong in this README (and later `CONTRIBUTING.md`).
+13. **Keep this README the source of truth.** If the implementation forces a design change, update the relevant section in the same commit and record an ADR.
 
 Suggested first prompt for the coding agent:
 
@@ -153,7 +154,7 @@ Post format:
 ### 3.3 Repository end state
 
 - Public GitHub repo, MIT license.
-- `README.md` (this file), `CLAUDE.md` (pointer to section 1), `docs/` (architecture, ADRs, setup guides, eval reports, privacy policy).
+- `README.md` (this file), `docs/` (architecture, ADRs, setup guides, eval reports, privacy policy).
 - Scheduled GitHub Actions workflows polling, extracting, publishing and notifying; status badges in the README.
 - Website on Cloudflare Pages; Worker serving the API, bot webhook and job pages.
 - `data/companies.yaml` with 1,500+ validated boards and a public coverage page.
@@ -248,7 +249,6 @@ Use latest stable versions and pin them in lockfiles.
 ```
 earlybird/
 ├── README.md
-├── CLAUDE.md                     # "Read README.md; follow section 1"
 ├── LICENSE                       # MIT
 ├── Makefile
 ├── .env.example
@@ -902,7 +902,7 @@ Eight weeks at about 20 hours per week. Each phase lists goal, tasks, deliverabl
 
 **Goal:** a working repo skeleton, a seed company list, and labelled data before product code.
 
-- [ ] Repo skeleton per section 6; `CLAUDE.md`; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
+- [ ] Repo skeleton per section 6; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
 - [ ] `docs/architecture.md` summarizing section 4; ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only).
 - [ ] Seed `data/companies.yaml`: script `scripts/seed_candidates.py` that takes a list of company names/domains (from public startup lists provided by the human) and probes ATS slugs via the public APIs; output candidates for human review. Target ≥ 500 validated boards this week.
 - [ ] `data/cities.yaml`, `data/skills.yaml` first versions.
