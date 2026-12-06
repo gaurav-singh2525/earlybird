@@ -13,13 +13,12 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Current phase** | Phase 1: specification, seed data and repo |
 | **Last finished chunk** | 1.1: git init + repo skeleton (`docs/learn/01-repo-foundations.md`) |
 | **Next chunk** | 1.2: Go module + `earlybird` CLI skeleton (subcommands stubbed), wire `make lint` / `make test` for Go |
-| **Waiting on the user** | Copy `.env.example` in (see open questions); approve first commit + push |
+| **Waiting on the user** | Push commit `e2764f5` (Claude's push is blocked by permissions); go-ahead for chunk 1.2 |
 
 ### Open questions
 
-1. `.env.example` could not be written by Claude (a `.env*` deny rule in Claude Code settings).
-   Content is ready; the user copies it in. Decide whether to allow `.env.example` in the rule.
-2. First commit + push to `origin main` awaits user approval.
+1. Claude cannot read or write `.env*` files (deny rule) and cannot `git push` (permission denied).
+   The user pushes; Claude commits only after approval.
 
 ---
 
@@ -54,6 +53,8 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-06 | Progress and context live in this file + `docs/learn/` | Sessions may be days apart |
 | 2026-12-06 | Repo: github.com/gaurav-singh2525/earlybird (public), branch `main` | Public = free Actions minutes |
 | 2026-12-06 | Python 3.12 via `uv` (system has 3.14); pnpm via corepack; Wrangler per-project | Matches README; pinned versions |
+| 2026-12-06 | No Claude attribution in commits for now (user adds "assisted by Claude" later) | User preference |
+| 2026-12-06 | Agent instructions live in `CLAUDE.local.md`, gitignored (`CLAUDE.md` removed from the repo in the 2nd commit; still in history of `e2764f5`) | User wants AI tooling private for now |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -64,7 +65,7 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 
 Chunks:
 
-- [x] 0. Context system: `CLAUDE.md`, this file, `docs/learn/00-big-picture.md`
+- [x] 0. Context system: `CLAUDE.local.md` (local only), this file, `docs/learn/00-big-picture.md`
 - [x] 1.1 git init, repo skeleton per section 6, MIT LICENSE, `.gitignore`, `.env.example`, Makefile
 - [ ] 1.2 Go module + `earlybird` CLI skeleton (subcommands stubbed), `make lint` / `make test`
 - [ ] 1.3 Worker, web and agent skeletons with empty tests (TS + Python toolchains)
@@ -187,3 +188,5 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - `git init -b main`, remote `origin` set. Added LICENSE (MIT), `.gitignore`, Makefile (`help`/`lint`/`test` stubs).
 - `.env.example` blocked by a Claude Code `.env*` deny rule; content handed to the user to copy.
 - Learned: monorepo rationale, secrets placement, lockfiles, Makefile as the single entry point (`docs/learn/01-repo-foundations.md`).
+- First commit `e2764f5` (no attribution, per user). `.env.example` copied in by the user (42 lines, verified via git). Push left to the user.
+- Moved `CLAUDE.md` → `CLAUDE.local.md` (gitignored) at the user's request. README still lists `CLAUDE.md` in sections 3.3/6; left unchanged pending user decision.

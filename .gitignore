@@ -40,5 +40,7 @@ __pycache__/
 .DS_Store
 *.swp
 
-# --- Claude Code personal settings ---
+# --- Claude Code: personal, local-only (not published) ---
 .claude/settings.local.json
+CLAUDE.md
+CLAUDE.local.md
