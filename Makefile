@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 GO_DIR := pipeline
 
-.PHONY: help lint test fmt lint-go test-go build-go fmt-go
+.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -15,11 +15,14 @@ help: ## List available targets
 
 # ---- Aggregates ------------------------------------------------------------
 
-lint: lint-go ## Lint every component
+setup: ## Install dependencies (pnpm workspace; Go fetches modules on demand)
+	pnpm install
 
-test: test-go ## Test every component
+lint: lint-go lint-ts lint-worker ## Lint every component
 
-fmt: fmt-go ## Auto-format every component
+test: test-go test-worker ## Test every component
+
+fmt: fmt-go fmt-ts ## Auto-format every component
 
 # ---- Go pipeline -------------------------------------------------------------
 
@@ -37,3 +40,23 @@ build-go: ## Go: build the earlybird binary into pipeline/bin/
 
 fmt-go: ## Go: format all Go files in place
 	cd $(GO_DIR) && gofmt -w .
+
+# ---- TypeScript (shared by worker/ and web/) ---------------------------------
+
+lint-ts: ## TS: Prettier check + ESLint across the pnpm workspace
+	pnpm exec prettier --check .
+	pnpm exec eslint .
+
+fmt-ts: ## TS: format with Prettier in place
+	pnpm exec prettier --write .
+
+# ---- Cloudflare Worker ---------------------------------------------------------
+
+lint-worker: ## Worker: TypeScript type check (tsc --noEmit)
+	pnpm --filter @earlybird/worker typecheck
+
+test-worker: ## Worker: Vitest inside the Workers runtime (workerd)
+	pnpm --filter @earlybird/worker test
+
+dev-worker: ## Worker: local dev server (wrangler dev)
+	pnpm --filter @earlybird/worker dev

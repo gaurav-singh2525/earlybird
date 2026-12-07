@@ -1,0 +1,7 @@
+# Prettier formats only the TypeScript packages. Go has gofmt, Python has ruff,
+# and prose (README, docs) is formatted by hand.
+*
+!worker/
+!worker/**
+worker/.wrangler/
+pnpm-lock.yaml

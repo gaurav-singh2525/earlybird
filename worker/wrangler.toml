@@ -1,0 +1,11 @@
+# Cloudflare Worker config (README section 16). Read by `wrangler dev`,
+# `wrangler deploy` and the Vitest plugin, so tests run with the same settings.
+
+name = "earlybird"
+main = "src/index.ts"
+
+# Pins runtime behaviour to the Workers platform as it was on this date.
+# Cloudflare never changes behaviour for an existing date; bump it deliberately.
+compatibility_date = "2026-12-01"
+
+# Bindings (D1 as DB, R2 as PUBLIC, secrets, cron) are added in Phases 5 and 6.

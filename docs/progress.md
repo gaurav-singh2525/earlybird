@@ -11,9 +11,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.2: Go module + `earlybird` CLI skeleton (`docs/learn/02-go-cli-skeleton.md`) |
-| **Next chunk** | 1.3a: Worker skeleton (TypeScript, Hono, Wrangler, Vitest), wired into `make lint` / `make test` |
-| **Waiting on the user** | Push chunk 1.2 commit; go-ahead for chunk 1.3a |
+| **Last finished chunk** | 1.3a: Worker skeleton + shared TS tooling (`docs/learn/03-worker-skeleton.md`) |
+| **Next chunk** | 1.3b: Web skeleton (React + Vite + TypeScript, one component test), added to the pnpm workspace |
+| **Waiting on the user** | Approve commit of 1.3a, push; go-ahead for 1.3b |
 
 ### Open questions
 
@@ -58,6 +58,11 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-06 | Go CLI uses stdlib `flag` (one FlagSet per subcommand), not Cobra | 7 flat commands run by CI; avoid deps |
 | 2026-12-06 | Go lint = gofmt + go vet + staticcheck (pinned via `go.mod` `tool` directive) | No global installs; same version everywhere |
 | 2026-12-06 | Exit codes: 0 ok, 1 failure, 2 usage | Unix/`flag` convention |
+| 2026-12-07 | pnpm workspace at repo root for TS packages; shared TypeScript/ESLint/Prettier versions | One lockfile, no version drift between worker and web |
+| 2026-12-07 | Worker tests use `@cloudflare/vitest-plugin` (renamed from deprecated `vitest-pool-workers`) | Tests run in real workerd |
+| 2026-12-07 | TypeScript pinned `~6.0.3` (not 7) | typescript-eslint supports TS < 6.1 |
+| 2026-12-07 | `compatibility_date = 2026-12-01` | Newest date the local workerd supports |
+| 2026-12-07 | pnpm `allowBuilds`: only esbuild, workerd | Install scripts are a supply-chain risk; explicit allow-list |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -71,7 +76,7 @@ Chunks:
 - [x] 0. Context system: local agent instructions (gitignored), this file, `docs/learn/00-big-picture.md`
 - [x] 1.1 git init, repo skeleton per section 6, MIT LICENSE, `.gitignore`, `.env.example`, Makefile
 - [x] 1.2 Go module + `earlybird` CLI skeleton (subcommands stubbed), `make lint` / `make test`
-- [ ] 1.3a Worker skeleton: TypeScript + Hono + Wrangler + Vitest, `/healthz` route, one test
+- [x] 1.3a Worker skeleton: TypeScript + Hono + Wrangler + Vitest, `/healthz` route, one test
 - [ ] 1.3b Web skeleton: React + Vite + TypeScript, one component test
 - [ ] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
 - [ ] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
@@ -206,3 +211,15 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
   Verified lint fails on a misformatted file.
 - Learned: cmd/ vs internal/, testable `run()`, exit codes, graceful shutdown, vet/staticcheck, race detector.
 - Chunk 1.3 split into 1.3a (Worker), 1.3b (web), 1.3c (agent) at the user's request.
+- All commits pushed (`origin/main` = `93f4903`). Session paused by the user; resume at chunk 1.3a.
+
+### 2026-12-07: session 2, chunk 1.3a
+
+- pnpm workspace root (`package.json`, `pnpm-workspace.yaml`), shared ESLint (flat config) + Prettier.
+- `worker/`: Hono app with `GET /healthz`, JSON 404/500 in the README 16 error shape; `wrangler.toml`
+  (compat date 2026-12-01); Vitest tests run inside workerd (2 passing); `tsc --noEmit` clean.
+- Verified: Prettier + ESLint catch a planted violation; `wrangler dev` serves `/healthz` and JSON 404.
+- Found and fixed (gofmt) a stray leading space in `pipeline/cmd/earlybird/main.go` that had been committed.
+- Makefile: `setup`, `lint-ts`, `fmt-ts`, `lint-worker`, `test-worker`, `dev-worker`; `make lint` / `make test` green.
+- Learned: isolates vs containers, bindings, compatibility dates, Hono vs Express, testing in the real
+  runtime, declaration merging, peer-dependency ranges, pnpm build-script allow-list.
