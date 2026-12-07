@@ -11,9 +11,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.3a: Worker skeleton + shared TS tooling (`docs/learn/03-worker-skeleton.md`) |
-| **Next chunk** | 1.3b: Web skeleton (React + Vite + TypeScript, one component test), added to the pnpm workspace |
-| **Waiting on the user** | Approve commit of 1.3a, push; go-ahead for 1.3b |
+| **Last finished chunk** | 1.3b: Web skeleton, React + Vite (`docs/learn/04-web-skeleton.md`) |
+| **Next chunk** | 1.3c: Agent skeleton (Python 3.12 via uv, pytest, ruff, one test), wired into `make lint` / `make test` |
+| **Waiting on the user** | Approve commit of 1.3b, push; go-ahead for 1.3c. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
 
 ### Open questions
 
@@ -63,6 +63,10 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-07 | TypeScript pinned `~6.0.3` (not 7) | typescript-eslint supports TS < 6.1 |
 | 2026-12-07 | `compatibility_date = 2026-12-01` | Newest date the local workerd supports |
 | 2026-12-07 | pnpm `allowBuilds`: only esbuild, workerd | Install scripts are a supply-chain risk; explicit allow-list |
+| 2026-12-07 | Web = static SPA (Vite 8, React 19); Worker SSR only for share-preview pages | Free CDN hosting; crawlers need HTML |
+| 2026-12-07 | Web tests: Vitest + jsdom + Testing Library, no Vitest globals (explicit `afterEach(cleanup)`) | Same runner as Worker; explicit imports |
+| 2026-12-07 | ESLint `defineConfig` from `eslint/config` (not deprecated `tseslint.config`) | Follow current API |
+| 2026-12-07 | `.nvmrc` = 24 | One Node major for laptop and CI |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -77,7 +81,7 @@ Chunks:
 - [x] 1.1 git init, repo skeleton per section 6, MIT LICENSE, `.gitignore`, `.env.example`, Makefile
 - [x] 1.2 Go module + `earlybird` CLI skeleton (subcommands stubbed), `make lint` / `make test`
 - [x] 1.3a Worker skeleton: TypeScript + Hono + Wrangler + Vitest, `/healthz` route, one test
-- [ ] 1.3b Web skeleton: React + Vite + TypeScript, one component test
+- [x] 1.3b Web skeleton: React + Vite + TypeScript, one component test
 - [ ] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
 - [ ] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
 - [ ] 1.5 `docs/architecture.md`, ADR-0001 (zero cost), ADR-0002 (official ATS APIs only)
@@ -223,3 +227,13 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - Makefile: `setup`, `lint-ts`, `fmt-ts`, `lint-worker`, `test-worker`, `dev-worker`; `make lint` / `make test` green.
 - Learned: isolates vs containers, bindings, compatibility dates, Hono vs Express, testing in the real
   runtime, declaration merging, peer-dependency ranges, pnpm build-script allow-list.
+
+### 2026-12-07: session 2 (continued), chunk 1.3b
+
+- `web/`: Vite 8 + React 19 app shell (`App`), `main.tsx` mount, `index.html`; build = 68.6 kB gzip.
+- Test: Testing Library role query in jsdom (passes; verified it fails on a wrong name).
+- ESLint: react-hooks plugin for `web/**` (verified it flags a conditional `useState`); switched to
+  ESLint `defineConfig`. Prettier now covers `web/`. Added `.nvmrc`.
+- Makefile: `lint-web`, `test-web`, `build-web`, `dev-web`, `build` aggregate. lint/test/build green.
+- Node 24.12 < jsdom's declared 24.15: works today; suggested the user upgrade Node 24.
+- Learned: SPA vs SSR trade-off, Vite dev vs build, hashed assets, StrictMode, Testing Library philosophy, Rules of Hooks.

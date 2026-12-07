@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 GO_DIR := pipeline
 
-.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker
+.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker build lint-web test-web build-web dev-web
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -18,9 +18,11 @@ help: ## List available targets
 setup: ## Install dependencies (pnpm workspace; Go fetches modules on demand)
 	pnpm install
 
-lint: lint-go lint-ts lint-worker ## Lint every component
+lint: lint-go lint-ts lint-worker lint-web ## Lint every component
 
-test: test-go test-worker ## Test every component
+test: test-go test-worker test-web ## Test every component
+
+build: build-go build-web ## Build every deployable artifact
 
 fmt: fmt-go fmt-ts ## Auto-format every component
 
@@ -60,3 +62,17 @@ test-worker: ## Worker: Vitest inside the Workers runtime (workerd)
 
 dev-worker: ## Worker: local dev server (wrangler dev)
 	pnpm --filter @earlybird/worker dev
+
+# ---- Web app (React + Vite) ----------------------------------------------------
+
+lint-web: ## Web: TypeScript type check (tsc --noEmit)
+	pnpm --filter @earlybird/web typecheck
+
+test-web: ## Web: component tests (Vitest + jsdom)
+	pnpm --filter @earlybird/web test
+
+build-web: ## Web: production build into web/dist/
+	pnpm --filter @earlybird/web build
+
+dev-web: ## Web: Vite dev server with hot reload
+	pnpm --filter @earlybird/web dev

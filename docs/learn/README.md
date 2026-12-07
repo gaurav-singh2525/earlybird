@@ -9,3 +9,4 @@ Read them in order; each ends with "check yourself" questions.
 | 01 | [Repo foundations](01-repo-foundations.md) | Monorepo, where secrets live, .gitignore, Makefile, license, toolchain |
 | 02 | [Go CLI skeleton](02-go-cli-skeleton.md) | Go modules, cmd/ vs internal/, subcommand dispatch, exit codes, signals, lint, race detector |
 | 03 | [Worker skeleton](03-worker-skeleton.md) | V8 isolates, bindings, compatibility date, Hono, testing in workerd, pnpm workspace, supply-chain safety |
+| 04 | [Web skeleton](04-web-skeleton.md) | SPA vs SSR, Vite dev/build, hashed assets, React basics, jsdom + Testing Library, Rules of Hooks, engines |

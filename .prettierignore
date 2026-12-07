@@ -3,5 +3,8 @@
 *
 !worker/
 !worker/**
+!web/
+!web/**
 worker/.wrangler/
+web/dist/
 pnpm-lock.yaml
