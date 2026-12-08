@@ -3,7 +3,7 @@ import { Hono } from "hono";
 /** Bindings the Worker receives from Cloudflare (D1, R2, secrets). Filled in Phases 5–6. */
 export type Env = Record<string, never>;
 
-/** Every API error uses this shape (README section 16). */
+/** Every API error uses this shape (blueprint §16). */
 export function errorBody(code: string, message: string) {
   return { error: { code, message } };
 }

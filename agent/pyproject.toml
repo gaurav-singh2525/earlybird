@@ -1,7 +1,7 @@
 [project]
 name = "earlybird-agent"
 version = "0.1.0"
-description = "Earlybird company onboarding agent (README section 14)"
+description = "Earlybird company onboarding agent (blueprint §14)"
 license = "MIT"
 requires-python = "==3.12.*"
 # Runtime dependencies (langgraph, pydantic, httpx, selectolax) are added in Phase 7.
@@ -18,7 +18,7 @@ requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# The package lives at agent/onboard/ (README section 6), not agent/src/onboard/.
+# The package lives at agent/onboard/ (blueprint §6), not agent/src/onboard/.
 module-name = "onboard"
 module-root = ""
 

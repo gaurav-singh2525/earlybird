@@ -1,4 +1,4 @@
-/** App shell. The feed, filters and routes arrive in Phase 5 (README section 13). */
+/** App shell. The feed, filters and routes arrive in Phase 5 (blueprint §13). */
 export function App() {
   return (
     <main>

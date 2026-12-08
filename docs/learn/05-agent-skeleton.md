@@ -22,7 +22,7 @@ Try it: `make test-agent`, or `cd agent && uv run python -c "from onboard.slugs 
 
 ## 1. Why the agent is Python when everything else is Go/TS
 
-The agent is the one component built around an LLM tool loop (README 14). The mature
+The agent is the one component built around an LLM tool loop (blueprint §14). The mature
 agent frameworks (LangGraph here) and HTML parsing libraries are Python-first.
 Using the language the ecosystem is strongest in beats forcing Go.
 The cost is one more toolchain, which `uv` keeps small.
@@ -61,7 +61,7 @@ in one file, replacing `setup.py`, `requirements.txt`, `setup.cfg`, `pytest.ini`
 - `[dependency-groups] dev`: pytest and ruff are needed to develop, not to run the agent.
 - `[build-system]` + `uv_build` with `module-root = ""`: makes `onboard/` an installable package
   (installed in "editable" mode into the venv), so tests import `from onboard.slugs import …` exactly
-  like production code. The README puts it at `agent/onboard/`, not the `src/` layout uv defaults to,
+  like production code. The blueprint puts it at `agent/onboard/`, not the `src/` layout uv defaults to,
   so we told the build backend where it lives.
 
 ## 4. The lockfile and `--locked`
@@ -103,7 +103,7 @@ pytest's **assertion rewriting** gives rich failures from a plain `assert`:
 ## 7. The first real function: `slug_candidates`
 
 Job boards are addressed by a slug (`boards.greenhouse.io/<slug>`). Given "Acme Labs" and
-`https://www.acme.co.in`, we guess `["acmelabs", "acme-labs", "acme"]` (README 14.3). Design points:
+`https://www.acme.co.in`, we guess `["acmelabs", "acme-labs", "acme"]` (blueprint §14.3). Design points:
 
 - **Guesses are cheap; validation is the truth.** A wrong guess costs one HTTP probe that
   `ValidateBoard` rejects. That's why a simple heuristic is fine, and why the two-label suffix

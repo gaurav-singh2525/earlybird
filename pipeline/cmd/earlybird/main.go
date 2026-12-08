@@ -1,7 +1,7 @@
 // Command earlybird is the Earlybird pipeline CLI.
 //
 // It is one binary with subcommands (poll, extract, publish, notify, …) that the
-// scheduled GitHub Actions workflows run. See README sections 4.2 and 8–11.
+// scheduled GitHub Actions workflows run. See blueprint §§4.2 and 8–11.
 package main
 
 import (

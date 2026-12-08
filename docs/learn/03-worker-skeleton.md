@@ -79,7 +79,7 @@ exist in Workers. Hono is built on web standards (`Request`/`Response`), is tiny
 and runs unchanged on Workers, Deno, Bun and Node. It also types `c.env` from our `Env`,
 so `c.env.DB` will be type-checked.
 
-**The error contract (README 16):** every error is `{ "error": { "code", "message" } }`.
+**The error contract (blueprint §16):** every error is `{ "error": { "code", "message" } }`.
 `notFound` and `onError` enforce it globally, so no route can accidentally return an HTML
 stack trace. `onError` logs the real error (visible via `wrangler tail`) but sends the client
 only "Internal error". Leaking internals helps attackers.
@@ -95,7 +95,7 @@ uses `fs` or `Buffer` would pass in Node and crash in production. Testing in the
 runtime removes that whole class of "works in tests, fails in prod" bugs. Later, the same
 plugin gives each test fresh, isolated D1/R2 storage.
 
-**A real-world lesson from this chunk:** the README names `vitest-pool-workers` + Miniflare.
+**A real-world lesson from this chunk:** the blueprint names `vitest-pool-workers` + Miniflare.
 On install, pnpm reported that package as **deprecated: renamed to `@cloudflare/vitest-plugin`**.
 We read the new package's type definitions to learn its API (`cloudflareTest({ wrangler: { configPath } })`)
 instead of guessing. Blueprints age; verify against the actual package.

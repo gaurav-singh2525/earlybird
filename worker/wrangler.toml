@@ -1,4 +1,4 @@
-# Cloudflare Worker config (README section 16). Read by `wrangler dev`,
+# Cloudflare Worker config (blueprint §16). Read by `wrangler dev`,
 # `wrangler deploy` and the Vitest plugin, so tests run with the same settings.
 
 name = "earlybird"

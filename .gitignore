@@ -42,7 +42,7 @@ __pycache__/
 
 # --- Personal coding-agent instructions and settings ---
 # Each developer's agent workflow is their own; committing it would load it
-# into every contributor's agent. Shared rules live in README.md.
+# into every contributor's agent. Shared rules live in docs/blueprint.md.
 .claude/settings.local.json
 CLAUDE.md
 CLAUDE.local.md

@@ -22,7 +22,7 @@ Try it: `make dev-web` (opens on http://localhost:5173), `make build-web` (write
 
 Our site is **static files** (`index.html`, one JS bundle, CSS) on Cloudflare Pages.
 The browser downloads them once, then React renders everything on the client,
-including filtering the job feed over `active.json.gz` (README 13).
+including filtering the job feed over `active.json.gz` (blueprint §13).
 
 | Option | How it works | Why (not) for us |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ including filtering the job feed over `active.json.gz` (README 13).
 **The one gap SPAs have:** when someone shares `/jobs/ab12cd` on WhatsApp, WhatsApp's crawler fetches
 the URL and reads the `<meta property="og:…">` tags in the **first HTML response**.
 Crawlers don't run JavaScript, so an SPA would show them an empty shell. That's why
-the **Worker server-renders `/jobs/:id` and `/companies/:id`** (README 13.1). It's a hybrid:
+the **Worker server-renders `/jobs/:id` and `/companies/:id`** (blueprint §13.1). It's a hybrid:
 static for the app, server rendering only where it pays.
 
 ## 2. What Vite does (and why it's fast)
@@ -54,7 +54,7 @@ like `index-D7kecIKQ.js`.
 can cache assets **forever** (`Cache-Control: immutable`). A new deploy produces new names;
 `index.html` (short cache) points at them. Fast repeat visits with no stale-code risk.
 
-Our current bundle: **68.6 kB gzipped**, almost all React itself. The README's budget is
+Our current bundle: **68.6 kB gzipped**, almost all React itself. The blueprint's budget is
 first paint under 1.5 s on a mid-range Android phone on 4G, so bundle size is something we'll watch.
 
 ## 3. React in four lines (`main.tsx`)
@@ -81,7 +81,7 @@ createRoot(root).render(<StrictMode><App /></StrictMode>);
 - **Testing Library** philosophy: *test what the user sees, not implementation details.*
   We query `getByRole("heading", { level: 1, name: "Earlybird" })`, the same way a screen
   reader finds it. If a refactor keeps the page identical, the test still passes; if the heading
-  stops being a real `<h1>`, it fails. This also nudges us toward the README's accessibility target (≥ 90).
+  stops being a real `<h1>`, it fails. This also nudges us toward the blueprint's accessibility target (≥ 90).
 - **Cleanup:** Testing Library unmounts rendered components after each test *only* if Vitest's
   global `afterEach` exists. We keep globals off (explicit imports are easier to follow), so
   `test-setup.ts` registers `afterEach(cleanup)` itself. Without it, tests would leak DOM into each other.

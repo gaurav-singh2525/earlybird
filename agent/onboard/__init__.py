@@ -1,1 +1,1 @@
-"""Earlybird company onboarding agent (README section 14)."""
+"""Earlybird company onboarding agent (blueprint §14)."""

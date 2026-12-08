@@ -18,7 +18,7 @@ earlybird/
 
 **Why one repo and not four?**
 
-- **Shared contracts change together.** The filter schema (README 11.1) is used by
+- **Shared contracts change together.** The filter schema (blueprint §11.1) is used by
   the web app (builds it), the Worker (validates it) and the Go notifier (evaluates it).
   In one repo, one pull request changes all three at once and CI tests them together.
   With four repos you would need versioned packages and coordinated releases.

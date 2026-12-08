@@ -13,7 +13,7 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Current phase** | Phase 1: specification, seed data and repo |
 | **Last finished chunk** | 1.3c: Agent skeleton, Python + uv (`docs/learn/05-agent-skeleton.md`) |
 | **Next chunk** | 1.4: CI workflow (`.github/workflows/ci.yml`) running `make lint` / `make test` / `make build` with caching and path filters |
-| **Waiting on the user** | Approve commit of 1.3c, push; go-ahead for 1.4. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
+| **Waiting on the user** | Push the 1.3c commit; go-ahead for 1.4. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
 
 ### Open questions
 
@@ -22,9 +22,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 
 ---
 
-## Schedule (25 days, compressed from the README's 8 weeks)
+## Schedule (25 days, compressed from the blueprint's 8 weeks)
 
-The README plans ~160 hours. 25 days means ~6 h/day, so we split the work in two:
+The blueprint plans ~160 hours. 25 days means ~6 h/day, so we split the work in two:
 
 - **Code work** (what we build together), done in the order below.
 - **Calendar or human work** that runs in parallel and cannot be compressed:
@@ -52,9 +52,9 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | --- | --- | --- |
 | 2026-12-06 | Progress and context live in this file + `docs/learn/` | Sessions may be days apart |
 | 2026-12-06 | Repo: github.com/gaurav-singh2525/earlybird (public), branch `main` | Public = free Actions minutes |
-| 2026-12-06 | Python 3.12 via `uv` (system has 3.14); pnpm via corepack; Wrangler per-project | Matches README; pinned versions |
+| 2026-12-06 | Python 3.12 via `uv` (system has 3.14); pnpm via corepack; Wrangler per-project | Matches blueprint; pinned versions |
 | 2026-12-06 | No AI co-author trailers in commits for now; attribution added later by the maintainer | Maintainer preference |
-| 2026-12-06 | Coding-agent instruction files are local-only and gitignored (README 1.12); `CLAUDE.md` removed in commit `31f5a5c` | A personal workflow must not load into contributors' agents |
+| 2026-12-06 | Coding-agent instruction files are local-only and gitignored (blueprint §1.12); `CLAUDE.md` removed in commit `31f5a5c` | A personal workflow must not load into contributors' agents |
 | 2026-12-06 | Go CLI uses stdlib `flag` (one FlagSet per subcommand), not Cobra | 7 flat commands run by CI; avoid deps |
 | 2026-12-06 | Go lint = gofmt + go vet + staticcheck (pinned via `go.mod` `tool` directive) | No global installs; same version everywhere |
 | 2026-12-06 | Exit codes: 0 ok, 1 failure, 2 usage | Unix/`flag` convention |
@@ -67,15 +67,16 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-07 | Web tests: Vitest + jsdom + Testing Library, no Vitest globals (explicit `afterEach(cleanup)`) | Same runner as Worker; explicit imports |
 | 2026-12-07 | ESLint `defineConfig` from `eslint/config` (not deprecated `tseslint.config`) | Follow current API |
 | 2026-12-07 | `.nvmrc` = 24 | One Node major for laptop and CI |
-| 2026-12-08 | Agent: uv project, `uv_build` backend with `module-root = ""` (package at `agent/onboard/` per README 6) | Tests import the package like production |
+| 2026-12-08 | Agent: uv project, `uv_build` backend with `module-root = ""` (package at `agent/onboard/` per blueprint §6) | Tests import the package like production |
 | 2026-12-08 | Makefile runs `uv run --locked` | Stale lockfile fails instead of silently re-resolving |
 | 2026-12-08 | Ruff rules E, W, F, I, B, UP; line length 100 | One fast tool for lint + format |
-| 2026-12-08 | First agent code is `slug_candidates` (README 14.3), heuristic two-label suffix list | Probes are validated by real API calls; no PSL dependency yet |
+| 2026-12-08 | First agent code is `slug_candidates` (blueprint §14.3), heuristic two-label suffix list | Probes are validated by real API calls; no PSL dependency yet |
+| 2026-12-08 | Build spec moved to `docs/blueprint.md`; new public `README.md` for visitors | The spec opened with agent instructions; the repo front page should introduce the project |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
 
-## Phase checklists (from README section 24)
+## Phase checklists (from blueprint §24)
 
 ### Phase 1: specification, seed data and repo
 
@@ -94,7 +95,7 @@ Chunks:
 - [ ] 1.8 `scripts/seed_candidates.py` (probe ATS slugs, output review CSV)
 - [ ] 1.9 Interview guide `docs/research/guide.md` + labelling helper
 
-README items:
+Blueprint items:
 
 - [ ] Repo skeleton per section 6; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
 - [ ] `docs/architecture.md` summarizing section 4; ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only).
@@ -207,7 +208,7 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - `.env.example` written by the maintainer (agent tooling does not touch `.env*` files).
 - Learned: monorepo rationale, secrets placement, lockfiles, Makefile as the single entry point (`docs/learn/01-repo-foundations.md`).
 - First commit `e2764f5` (no attribution, per user). `.env.example` copied in by the user (42 lines, verified via git). Push left to the user.
-- Agent instructions moved to a gitignored local file so contributors' agents are not given this maintainer's workflow. README 1.12, 3.3, 6 and 24 updated to match; tracked docs use neutral wording.
+- Agent instructions moved to a gitignored local file so contributors' agents are not given this maintainer's workflow. blueprint §1.12, 3.3, 6 and 24 updated to match; tracked docs use neutral wording.
 
 ### 2026-12-06: session 1 (continued), chunk 1.2
 
@@ -224,7 +225,7 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 ### 2026-12-07: session 2, chunk 1.3a
 
 - pnpm workspace root (`package.json`, `pnpm-workspace.yaml`), shared ESLint (flat config) + Prettier.
-- `worker/`: Hono app with `GET /healthz`, JSON 404/500 in the README 16 error shape; `wrangler.toml`
+- `worker/`: Hono app with `GET /healthz`, JSON 404/500 in the blueprint §16 error shape; `wrangler.toml`
   (compat date 2026-12-01); Vitest tests run inside workerd (2 passing); `tsc --noEmit` clean.
 - Verified: Prettier + ESLint catch a planted violation; `wrangler dev` serves `/healthz` and JSON 404.
 - Found and fixed (gofmt) a stray leading space in `pipeline/cmd/earlybird/main.go` that had been committed.
@@ -246,9 +247,11 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 ### 2026-12-08: session 3, chunk 1.3c
 
 - `agent/`: uv project (Python 3.12.16, `.python-version`, `uv.lock`), package `onboard/`.
-- `onboard/slugs.py`: `slug_candidates(name, website)` and `domain_root(website)` (README 14.3 slug probing).
+- `onboard/slugs.py`: `slug_candidates(name, website)` and `domain_root(website)` (blueprint §14.3 slug probing).
 - Tests: 10 parametrized pytest cases pass. Verified ruff flags planted I001/F401 + formatting,
   pytest reports a wrong expectation, and `--locked` rejects a stale lockfile.
 - Makefile: `lint-agent`, `test-agent`, `fmt-agent`; `setup` also syncs the agent venv.
   `make lint` / `make test` / `make build` green across Go, Worker, web, agent.
 - Learned: virtual envs, uv vs pip/venv/pyenv, pyproject vs lockfile, `--locked`, ruff rule sets, parametrize.
+- Moved the build spec `README.md` → `docs/blueprint.md` (git mv, history kept); wrote a public `README.md`;
+  rewrote all "README §N" references to "blueprint §N" (code comments, docs, local instructions).

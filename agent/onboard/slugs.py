@@ -1,4 +1,4 @@
-"""Guess the board slug a company uses on an ATS (README 14.3, `probe_known_slugs`).
+"""Guess the board slug a company uses on an ATS (blueprint §14.3, `probe_known_slugs`).
 
 ATS job boards are addressed by a short slug, e.g. boards.greenhouse.io/<slug>.
 We don't know a company's slug, so we generate likely candidates from its name

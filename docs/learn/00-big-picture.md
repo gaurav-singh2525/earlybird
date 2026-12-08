@@ -26,7 +26,7 @@ https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true
 
 These endpoints are **public by design** (no login, no key), because the company *wants*
 the jobs to be seen. So we are not scraping: we read the same official data the careers page reads.
-That is why the README forbids LinkedIn/Naukri (login-protected, against their terms)
+That is why the blueprint forbids LinkedIn/Naukri (login-protected, against their terms)
 and allows only ATS APIs.
 
 ---
@@ -135,7 +135,7 @@ in cheap batches; the user-facing side only serves precomputed files.
 1. Why can't the pipeline just keep its state in memory or on the runner's disk?
 2. Why do we need D1 if R2 can already store JSON?
 3. Why does `/jobs/:id` need the Worker when the rest of the site is a static React app?
-4. What happens to Acme's open jobs if Acme's board returns HTTP 500 during a run? (Hint: README 8.3)
+4. What happens to Acme's open jobs if Acme's board returns HTTP 500 during a run? (Hint: blueprint §8.3)
 5. The LLM says "remote: hybrid" with quote "3 days in office", but that text is not in the description. What do we do?
 6. Two poll runs somehow overlap. Which two mechanisms stop them from corrupting state?
 7. Name the one place user data could leak to a third party, and the rule that prevents it.
