@@ -11,9 +11,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.3b: Web skeleton, React + Vite (`docs/learn/04-web-skeleton.md`) |
-| **Next chunk** | 1.3c: Agent skeleton (Python 3.12 via uv, pytest, ruff, one test), wired into `make lint` / `make test` |
-| **Waiting on the user** | Approve commit of 1.3b, push; go-ahead for 1.3c. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
+| **Last finished chunk** | 1.3c: Agent skeleton, Python + uv (`docs/learn/05-agent-skeleton.md`) |
+| **Next chunk** | 1.4: CI workflow (`.github/workflows/ci.yml`) running `make lint` / `make test` / `make build` with caching and path filters |
+| **Waiting on the user** | Approve commit of 1.3c, push; go-ahead for 1.4. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
 
 ### Open questions
 
@@ -67,6 +67,10 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-07 | Web tests: Vitest + jsdom + Testing Library, no Vitest globals (explicit `afterEach(cleanup)`) | Same runner as Worker; explicit imports |
 | 2026-12-07 | ESLint `defineConfig` from `eslint/config` (not deprecated `tseslint.config`) | Follow current API |
 | 2026-12-07 | `.nvmrc` = 24 | One Node major for laptop and CI |
+| 2026-12-08 | Agent: uv project, `uv_build` backend with `module-root = ""` (package at `agent/onboard/` per README 6) | Tests import the package like production |
+| 2026-12-08 | Makefile runs `uv run --locked` | Stale lockfile fails instead of silently re-resolving |
+| 2026-12-08 | Ruff rules E, W, F, I, B, UP; line length 100 | One fast tool for lint + format |
+| 2026-12-08 | First agent code is `slug_candidates` (README 14.3), heuristic two-label suffix list | Probes are validated by real API calls; no PSL dependency yet |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -82,7 +86,7 @@ Chunks:
 - [x] 1.2 Go module + `earlybird` CLI skeleton (subcommands stubbed), `make lint` / `make test`
 - [x] 1.3a Worker skeleton: TypeScript + Hono + Wrangler + Vitest, `/healthz` route, one test
 - [x] 1.3b Web skeleton: React + Vite + TypeScript, one component test
-- [ ] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
+- [x] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
 - [ ] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
 - [ ] 1.5 `docs/architecture.md`, ADR-0001 (zero cost), ADR-0002 (official ATS APIs only)
 - [ ] 1.6 `data/companies.yaml` schema + `earlybird validate-companies`
@@ -237,3 +241,14 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - Makefile: `lint-web`, `test-web`, `build-web`, `dev-web`, `build` aggregate. lint/test/build green.
 - Node 24.12 < jsdom's declared 24.15: works today; suggested the user upgrade Node 24.
 - Learned: SPA vs SSR trade-off, Vite dev vs build, hashed assets, StrictMode, Testing Library philosophy, Rules of Hooks.
+- All commits pushed (`origin/main` = `cfa07c5`). Session paused by the user; resume at chunk 1.3c.
+
+### 2026-12-08: session 3, chunk 1.3c
+
+- `agent/`: uv project (Python 3.12.16, `.python-version`, `uv.lock`), package `onboard/`.
+- `onboard/slugs.py`: `slug_candidates(name, website)` and `domain_root(website)` (README 14.3 slug probing).
+- Tests: 10 parametrized pytest cases pass. Verified ruff flags planted I001/F401 + formatting,
+  pytest reports a wrong expectation, and `--locked` rejects a stale lockfile.
+- Makefile: `lint-agent`, `test-agent`, `fmt-agent`; `setup` also syncs the agent venv.
+  `make lint` / `make test` / `make build` green across Go, Worker, web, agent.
+- Learned: virtual envs, uv vs pip/venv/pyenv, pyproject vs lockfile, `--locked`, ruff rule sets, parametrize.

@@ -6,8 +6,11 @@
 SHELL := /bin/bash
 
 GO_DIR := pipeline
+AGENT_DIR := agent
+# --locked: fail if uv.lock is out of date instead of silently re-resolving it.
+UV := uv run --locked
 
-.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker build lint-web test-web build-web dev-web
+.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker build lint-web test-web build-web dev-web lint-agent test-agent fmt-agent
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -15,16 +18,17 @@ help: ## List available targets
 
 # ---- Aggregates ------------------------------------------------------------
 
-setup: ## Install dependencies (pnpm workspace; Go fetches modules on demand)
+setup: ## Install dependencies (pnpm workspace, agent venv; Go fetches modules on demand)
 	pnpm install
+	cd $(AGENT_DIR) && uv sync --locked
 
-lint: lint-go lint-ts lint-worker lint-web ## Lint every component
+lint: lint-go lint-ts lint-worker lint-web lint-agent ## Lint every component
 
-test: test-go test-worker test-web ## Test every component
+test: test-go test-worker test-web test-agent ## Test every component
 
 build: build-go build-web ## Build every deployable artifact
 
-fmt: fmt-go fmt-ts ## Auto-format every component
+fmt: fmt-go fmt-ts fmt-agent ## Auto-format every component
 
 # ---- Go pipeline -------------------------------------------------------------
 
@@ -76,3 +80,16 @@ build-web: ## Web: production build into web/dist/
 
 dev-web: ## Web: Vite dev server with hot reload
 	pnpm --filter @earlybird/web dev
+
+# ---- Onboarding agent (Python, uv) ---------------------------------------------
+
+lint-agent: ## Agent: ruff lint + format check
+	cd $(AGENT_DIR) && $(UV) ruff check .
+	cd $(AGENT_DIR) && $(UV) ruff format --check .
+
+test-agent: ## Agent: pytest
+	cd $(AGENT_DIR) && $(UV) pytest
+
+fmt-agent: ## Agent: ruff autofix + format in place
+	cd $(AGENT_DIR) && $(UV) ruff check --fix .
+	cd $(AGENT_DIR) && $(UV) ruff format .
