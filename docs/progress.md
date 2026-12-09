@@ -11,14 +11,16 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.4 written and verified locally: `ci.yml` (`docs/learn/06-ci-workflow.md`); not yet run on GitHub |
-| **Next chunk** | Finish 1.4 on GitHub (first green run, branch protection), then 1.5: `docs/architecture.md`, ADR-0001, ADR-0002 |
-| **Waiting on the user** | Commit approval for 1.4; push; check the first Actions run. Then: branch protection on `main` requiring `CI result`; add CI badge to README. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
+| **Last finished chunk** | 1.4: CI workflow, green on GitHub; `main` protected by a ruleset (`docs/learn/06-ci-workflow.md`) |
+| **Next chunk** | 1.5: `docs/architecture.md` (summary of blueprint §4), ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only) |
+| **Waiting on the user** | Push `docs/ci-badge`, open PR, squash-merge when `CI result` is green; go-ahead for 1.5. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
 
 ### Open questions
 
-1. Maintainer workflow: the coding agent commits only after approval; the maintainer pushes.
-   `.env*` files are edited by the maintainer only.
+1. Maintainer workflow: the coding agent commits only after approval, on a branch; the maintainer
+   pushes, opens the PR and squash-merges. `.env*` files are edited by the maintainer only.
+2. `keepalive.yml` (blueprint §6) plans a weekly commit to `main`, which the ruleset blocks.
+   Decide when building it (e.g. re-enable workflows via the API instead of committing).
 
 ---
 
@@ -76,6 +78,7 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-09 | Path filter is a `git diff HEAD^1` shell step on PRs; pushes to main run everything | No third-party action holding the token; main keeps the shared caches warm |
 | 2026-12-09 | Actions pinned to commit SHAs; `permissions: contents: read`; `persist-credentials: false`; per-job timeouts | Supply-chain safety (tag repointing), least privilege |
 | 2026-12-09 | Runner pinned to `ubuntu-24.04`; uv pinned `0.13.13` in CI; Go from `go.mod`, Node from `.nvmrc`, pnpm from `packageManager` | One version source per tool; no surprise image upgrades |
+| 2026-12-09 | `main` protected by ruleset: PR required (0 approvals), `CI result` required (GitHub Actions source, up to date), linear history, squash/rebase only, no force push/deletion; admin bypass for PRs only | Every change passes CI; solo maintainer can still merge; history never rewritten |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -92,7 +95,7 @@ Chunks:
 - [x] 1.3a Worker skeleton: TypeScript + Hono + Wrangler + Vitest, `/healthz` route, one test
 - [x] 1.3b Web skeleton: React + Vite + TypeScript, one component test
 - [x] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
-- [ ] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
+- [x] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
 - [ ] 1.5 `docs/architecture.md`, ADR-0001 (zero cost), ADR-0002 (official ATS APIs only)
 - [ ] 1.6 `data/companies.yaml` schema + `earlybird validate-companies`
 - [ ] 1.7 `data/cities.yaml`, `data/skills.yaml` first versions
@@ -101,7 +104,7 @@ Chunks:
 
 Blueprint items:
 
-- [ ] Repo skeleton per section 6; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
+- [x] Repo skeleton per section 6; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
 - [ ] `docs/architecture.md` summarizing section 4; ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only).
 - [ ] Seed `data/companies.yaml` via `scripts/seed_candidates.py`. Target ≥ 500 validated boards.
 - [ ] `data/cities.yaml`, `data/skills.yaml` first versions.
@@ -271,3 +274,8 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
   every `make` target the jobs call passes in CI order. Not yet verified: a real run on GitHub.
 - Learned: runners/jobs/steps, merge-commit diffs, required checks vs skipped jobs, `pull_request_target`
   risk, SHA pinning, lockfile-keyed caches, `concurrency`.
+- PR #1 merged; CI green on the PR run (5 jobs, 1m08s) and on `main` (58s). Caches saved on `main`:
+  Go 74 MB, pnpm 138 MB, uv 11 MB.
+- Ruleset `main` created by the maintainer and read back via the API (matches the decision above).
+  Repo settings: merge commits off, auto-delete merged branches on.
+- README: CI badge (verified the badge URL serves "CI - passing"). Chunk 1.4 done.
