@@ -11,9 +11,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.3c: Agent skeleton, Python + uv (`docs/learn/05-agent-skeleton.md`) |
-| **Next chunk** | 1.4: CI workflow (`.github/workflows/ci.yml`) running `make lint` / `make test` / `make build` with caching and path filters |
-| **Waiting on the user** | Push the 1.3c commit; go-ahead for 1.4. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
+| **Last finished chunk** | 1.4 written and verified locally: `ci.yml` (`docs/learn/06-ci-workflow.md`); not yet run on GitHub |
+| **Next chunk** | Finish 1.4 on GitHub (first green run, branch protection), then 1.5: `docs/architecture.md`, ADR-0001, ADR-0002 |
+| **Waiting on the user** | Commit approval for 1.4; push; check the first Actions run. Then: branch protection on `main` requiring `CI result`; add CI badge to README. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
 
 ### Open questions
 
@@ -72,6 +72,10 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-08 | Ruff rules E, W, F, I, B, UP; line length 100 | One fast tool for lint + format |
 | 2026-12-08 | First agent code is `slug_candidates` (blueprint §14.3), heuristic two-label suffix list | Probes are validated by real API calls; no PSL dependency yet |
 | 2026-12-08 | Build spec moved to `docs/blueprint.md`; new public `README.md` for visitors | The spec opened with agent instructions; the repo front page should introduce the project |
+| 2026-12-09 | CI = one `ci.yml`: `changes` job → `go` / `ts` / `agent` jobs calling `make` targets → `ci-ok` gate | Makefile stays the source of truth; one required check survives skipped jobs |
+| 2026-12-09 | Path filter is a `git diff HEAD^1` shell step on PRs; pushes to main run everything | No third-party action holding the token; main keeps the shared caches warm |
+| 2026-12-09 | Actions pinned to commit SHAs; `permissions: contents: read`; `persist-credentials: false`; per-job timeouts | Supply-chain safety (tag repointing), least privilege |
+| 2026-12-09 | Runner pinned to `ubuntu-24.04`; uv pinned `0.13.13` in CI; Go from `go.mod`, Node from `.nvmrc`, pnpm from `packageManager` | One version source per tool; no surprise image upgrades |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -255,3 +259,15 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - Learned: virtual envs, uv vs pip/venv/pyenv, pyproject vs lockfile, `--locked`, ruff rule sets, parametrize.
 - Moved the build spec `README.md` → `docs/blueprint.md` (git mv, history kept); wrote a public `README.md`;
   rewrote all "README §N" references to "blueprint §N" (code comments, docs, local instructions).
+- All commits pushed (`origin/main` = `77b0ffd`). Session paused by the user; resume at chunk 1.4.
+
+### 2026-12-09: session 4, chunk 1.4
+
+- `.github/workflows/ci.yml`: triggers on PR, push to main and manual runs; `changes` path-filter job, then
+  `go` / `ts` / `agent` jobs (setup + cache + `make` targets), then a `ci-ok` gate for branch protection.
+- Actions at latest releases, pinned by SHA: checkout v7.0.1, setup-go v7.1.0, setup-node v7.2.0,
+  pnpm/action-setup v6.1.1 (its own `cache: true`), setup-uv v10.4.2. Inputs checked against each `action.yml`.
+- Verified locally: actionlint 1.7.12 + shellcheck: 0 errors; filter logic on 11 sample change lists;
+  every `make` target the jobs call passes in CI order. Not yet verified: a real run on GitHub.
+- Learned: runners/jobs/steps, merge-commit diffs, required checks vs skipped jobs, `pull_request_target`
+  risk, SHA pinning, lockfile-keyed caches, `concurrency`.

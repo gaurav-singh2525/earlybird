@@ -1,0 +1,164 @@
+# CI: lint, test and build every component on pull requests and on pushes to main.
+#
+# Every job only installs a toolchain and then calls `make`: the Makefile is the single
+# source of truth for commands, so CI and a laptop run exactly the same thing.
+#
+# Shape:
+#   changes  -> which components did this PR touch?
+#   go, ts, agent (in parallel, each skipped if its component is untouched)
+#   ci-ok    -> one stable result to mark as the required check in branch protection
+#
+# Actions are pinned to full commit SHAs (tags can be moved; a SHA cannot).
+# The trailing comment names the release, so a bump is a reviewable diff.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: the token can read the repo and nothing else. Fork PRs never get
+# secrets because this uses `pull_request`, not `pull_request_target`.
+permissions:
+  contents: read
+
+# A new push to a PR cancels the outdated run; runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changed components
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.filter.outputs.go }}
+      ts: ${{ steps.filter.outputs.ts }}
+      agent: ${{ steps.filter.outputs.agent }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A PR checkout is a merge commit; depth 2 also fetches its first parent (the base).
+          fetch-depth: 2
+          persist-credentials: false
+
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            # Push to main or a manual run: check everything (keeps the badge honest and
+            # refreshes the caches that PR branches read from).
+            printf 'go=true\nts=true\nagent=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed="$(git diff --name-only HEAD^1 HEAD)"
+          echo "Changed files:"; printf '  %s\n' "$changed"
+
+          # Files every component depends on.
+          shared='^(Makefile|\.github/workflows/ci\.yml)$'
+          match() {
+            if grep -qE -e "$1" -e "$shared" <<<"$changed"; then echo true; else echo false; fi
+          }
+          {
+            echo "go=$(match '^pipeline/')"
+            echo "ts=$(match '^(worker/|web/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|eslint\.config\.js$|\.prettier|\.nvmrc$)')"
+            echo "agent=$(match '^agent/')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  go:
+    name: Go (pipeline)
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Version comes from go.mod; caches the module download and build caches keyed on go.sum.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: pipeline/go.mod
+          cache-dependency-path: pipeline/go.sum
+
+      - run: make lint-go
+      - run: make test-go
+      - run: make build-go
+
+  ts:
+    name: TypeScript (worker, web)
+    needs: changes
+    if: needs.changes.outputs.ts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Version comes from package.json "packageManager"; caches the pnpm store keyed on the lockfile.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      # --frozen-lockfile: fail if pnpm-lock.yaml does not match package.json (never re-resolve in CI).
+      - run: pnpm install --frozen-lockfile
+
+      - run: make lint-ts
+      - run: make lint-worker
+      - run: make lint-web
+      - run: make test-worker
+      - run: make test-web
+      - run: make build-web
+
+  agent:
+    name: Python (agent)
+    needs: changes
+    if: needs.changes.outputs.agent == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same uv version as the maintainer's machine; Python 3.12 comes from agent/.python-version.
+      # Caches uv's package cache keyed on agent/uv.lock.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          working-directory: agent
+          cache-dependency-glob: uv.lock
+
+      # The Makefile runs `uv run --locked`: a stale uv.lock fails here instead of re-resolving.
+      - run: make lint-agent
+      - run: make test-agent
+
+  ci-ok:
+    name: CI result
+    needs: [changes, go, ts, agent]
+    # always(): run even when a needed job failed or was skipped, so this check always reports.
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in
+              success | skipped) ;;
+              *) echo "A required job ended as '$r'."; exit 1 ;;
+            esac
+          done
