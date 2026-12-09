@@ -88,6 +88,8 @@ Configuration variables are documented in [`.env.example`](.env.example). Never 
 
 - [`docs/blueprint.md`](docs/blueprint.md): the full product and technical specification
   (architecture, data model, phases, acceptance criteria).
+- [`docs/architecture.md`](docs/architecture.md): how the parts fit together, and what exists today.
+- [`docs/adr/`](docs/adr/README.md): architecture decision records (why X and not Y).
 - [`docs/progress.md`](docs/progress.md): current status, decisions and build log.
 - [`docs/learn/`](docs/learn/README.md): plain-language explainers of each part of the system.
 

@@ -11,9 +11,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.4: CI workflow, green on GitHub; `main` protected by a ruleset (`docs/learn/06-ci-workflow.md`) |
-| **Next chunk** | 1.5: `docs/architecture.md` (summary of blueprint §4), ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only) |
-| **Waiting on the user** | Push `docs/ci-badge`, open PR, squash-merge when `CI result` is green; go-ahead for 1.5. Optional: `nvm install 24` (Node 24.12 → latest 24.x; jsdom wants ≥ 24.15) |
+| **Last finished chunk** | 1.5: `docs/architecture.md`, ADR-0001, ADR-0002 (`docs/learn/07-architecture-and-adrs.md`); on branch `docs/architecture`, awaiting review |
+| **Next chunk** | 1.6: `data/companies.yaml` schema + `earlybird validate-companies` |
+| **Waiting on the user** | Review the ADR wording (they state the maintainer's decisions); commit approval; push + PR + squash-merge; go-ahead for 1.6. Optional: `nvm install 24` |
 
 ### Open questions
 
@@ -79,6 +79,8 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-09 | Actions pinned to commit SHAs; `permissions: contents: read`; `persist-credentials: false`; per-job timeouts | Supply-chain safety (tag repointing), least privilege |
 | 2026-12-09 | Runner pinned to `ubuntu-24.04`; uv pinned `0.13.13` in CI; Go from `go.mod`, Node from `.nvmrc`, pnpm from `packageManager` | One version source per tool; no surprise image upgrades |
 | 2026-12-09 | `main` protected by ruleset: PR required (0 approvals), `CI result` required (GitHub Actions source, up to date), linear history, squash/rebase only, no force push/deletion; admin bypass for PRs only | Every change passes CI; solo maintainer can still merge; history never rewritten |
+| 2026-12-09 | ADRs: Nygard format + "Alternatives considered", append-only (supersede, never rewrite); index + template in `docs/adr/README.md` | Keeps the reasoning history; answers "why not X?" up front |
+| 2026-12-09 | `docs/architecture.md` is the current-state map (status column per component); blueprint stays the spec | One question per document, so neither goes stale |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -96,7 +98,7 @@ Chunks:
 - [x] 1.3b Web skeleton: React + Vite + TypeScript, one component test
 - [x] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
 - [x] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
-- [ ] 1.5 `docs/architecture.md`, ADR-0001 (zero cost), ADR-0002 (official ATS APIs only)
+- [x] 1.5 `docs/architecture.md`, ADR-0001 (zero cost), ADR-0002 (official ATS APIs only)
 - [ ] 1.6 `data/companies.yaml` schema + `earlybird validate-companies`
 - [ ] 1.7 `data/cities.yaml`, `data/skills.yaml` first versions
 - [ ] 1.8 `scripts/seed_candidates.py` (probe ATS slugs, output review CSV)
@@ -105,7 +107,7 @@ Chunks:
 Blueprint items:
 
 - [x] Repo skeleton per section 6; MIT license; `.env.example`; CI running lint + empty tests for Go, TS, Python.
-- [ ] `docs/architecture.md` summarizing section 4; ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only).
+- [x] `docs/architecture.md` summarizing section 4; ADR-0001 (zero-cost architecture), ADR-0002 (official ATS APIs only).
 - [ ] Seed `data/companies.yaml` via `scripts/seed_candidates.py`. Target ≥ 500 validated boards.
 - [ ] `data/cities.yaml`, `data/skills.yaml` first versions.
 - [ ] HUMAN: talk to 15–20 students; summarize in `docs/research/interviews.md` (no personal data).
@@ -279,3 +281,15 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
 - Ruleset `main` created by the maintainer and read back via the API (matches the decision above).
   Repo settings: merge commits off, auto-delete merged branches on.
 - README: CI badge (verified the badge URL serves "CI - passing"). Chunk 1.4 done.
+
+### 2026-12-09: session 4 (continued), chunk 1.5
+
+- `docs/architecture.md`: constraints → ADRs, batch/serving halves diagram, components with status,
+  read/write ownership per store, one poll run, concurrency, degradation table.
+- `docs/adr/`: README (rules, index, template), ADR-0001 zero-cost architecture, ADR-0002 official ATS
+  APIs only. Both say what they cost; ADR-0002 states its revisit trigger. Claims checked against
+  blueprint §4, §8, §14, §17, §18, §26.
+- README links the architecture doc and ADRs. Relative links checked; Mermaid diagram not yet seen
+  rendered (check the GitHub preview on the PR).
+- Learned: documentation layering, ADR format and append-only rule, decoupling through data,
+  defending each decision against its strongest objection.
