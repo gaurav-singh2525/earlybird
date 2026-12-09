@@ -1,0 +1,16 @@
+# Job boards Earlybird polls (blueprint §7.1). Changes arrive only through reviewed pull requests.
+# Checked by `make lint-data` (earlybird validate-companies) locally and in CI.
+#
+# One entry per board:
+#
+# - id: acme-labs            # lowercase letters/digits joined by single hyphens; unique
+#   name: Acme Labs          # display name, one line
+#   domain: acme.com         # bare hostname: no https://, no path, no www.
+#   ats: greenhouse          # greenhouse | lever | ashby | smartrecruiters | workable | recruitee
+#   board: acme              # board token / slug for that ATS; one entry per (ats, board)
+#   region_hint: india       # india | global | apac
+#   added_by: seed           # seed | agent | maintainer
+#   verified_at: 2026-12-20  # YYYY-MM-DD: when the board was last confirmed against the ATS API
+#
+# Entries are added by scripts/seed_candidates.py (after human review) and by the
+# onboarding agent's pull requests.

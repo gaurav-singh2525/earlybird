@@ -234,7 +234,7 @@ Use latest stable versions and pin them in lockfiles.
 
 | Area | Choice |
 | --- | --- |
-| Pipeline CLI | Go (1.22+), stdlib HTTP, `golang.org/x/sync/errgroup`, `gopkg.in/yaml.v3`, AWS S3 SDK v2 (R2 is S3-compatible), `log/slog` |
+| Pipeline CLI | Go (1.22+), stdlib HTTP, `golang.org/x/sync/errgroup`, `go.yaml.in/yaml/v3` (maintained continuation of the archived `gopkg.in/yaml.v3`), AWS S3 SDK v2 (R2 is S3-compatible), `log/slog` |
 | Onboarding agent | Python 3.12, `uv`, `langgraph`, `pydantic` v2, `httpx`, `selectolax` (HTML parsing) |
 | Worker | TypeScript, Cloudflare Workers, Hono (router), D1 binding, R2 binding, Wrangler, Vitest + Miniflare |
 | Web | React + TypeScript + Vite, React Router, TanStack Query, Tailwind CSS, `pdfjs-dist` (local resume parsing), IndexedDB via `idb` |

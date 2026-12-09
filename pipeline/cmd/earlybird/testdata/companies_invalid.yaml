@@ -1,0 +1,19 @@
+# Three problems: an unknown key, a URL as domain, and a duplicate board.
+- id: acme
+  name: Acme Labs
+  domain: acme.com
+  ats: greenhouse
+  board: acme
+  region_hint: india
+  added_by: seed
+  verified_at: 2026-12-01
+  bord: typo
+
+- id: acme-two
+  name: Acme Two
+  domain: https://acme.com
+  ats: greenhouse
+  board: Acme
+  region_hint: india
+  added_by: seed
+  verified_at: 2026-12-01
