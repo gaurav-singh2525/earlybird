@@ -158,8 +158,23 @@ cancelled. Runs on `main` are never cancelled: each merged commit gets its own v
 - The path-filter logic was run against sample file lists (Go-only, docs-only, lockfile, shared
   Makefile, `mypipeline/` false positive, empty diff).
 - Every `make` target the jobs call passes locally in CI order.
-- The first real run on GitHub is the final check. Settings to enable afterwards:
-  branch protection on `main` requiring `CI result`.
+- First real runs on GitHub: PR #1 (5 jobs green, 1m08s) and the push to `main` (58s, caches saved).
+
+## 10. Branch protection: making CI binding
+
+A green check is only advice until the repository **enforces** it. `main` has a **ruleset**
+(Settings → Rules; the newer form of "branch protection rules"):
+
+| Rule | Effect |
+| --- | --- |
+| Require a pull request, 0 approvals | Nothing reaches `main` without a PR (so without CI). 0 approvals because GitHub forbids approving your own PR; raise it when there are co-maintainers. |
+| Require status check `CI result`, source GitHub Actions | The gate must pass. Fixing the source means another app or token can't post a fake "success" with the same name. |
+| Require branches to be up to date | CI must have tested the PR on top of the **current** `main`. Two PRs that each pass alone can still break each other. |
+| Require linear history, squash/rebase only | No merge commits: one commit per chunk on `main`. |
+| Block force pushes, restrict deletions | History on `main` can't be rewritten or removed. |
+| Bypass: admin, for pull requests only | Emergency exit (e.g. Actions outage) that needs a deliberate click on a PR; still no direct pushes. |
+
+Consequence: every change, even a docs typo, goes through branch → PR → green → squash-merge.
 
 ---
 
@@ -173,3 +188,5 @@ cancelled. Runs on `main` are never cancelled: each merged commit gets its own v
 6. What could an attacker do with `pull_request_target` + checking out the PR's code?
 7. If the pnpm cache is deleted, does CI fail? Why not?
 8. Why does CI call `make test-go` instead of `go test -race ./...` directly?
+9. Why is `CI result` the only required check, and why is its source locked to GitHub Actions?
+10. Two PRs both pass CI and are merged one after the other, and `main` breaks. Which rule prevents this?

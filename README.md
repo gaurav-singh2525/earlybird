@@ -1,5 +1,7 @@
 # Earlybird
 
+[![CI](https://github.com/gaurav-singh2525/earlybird/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gaurav-singh2525/earlybird/actions/workflows/ci.yml?query=branch%3Amain)
+
 > Roles you are actually eligible for, minutes after they open, straight from the company.
 
 Earlybird is a free, open-source job and internship radar for Indian CS students and
