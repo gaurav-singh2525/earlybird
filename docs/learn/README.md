@@ -11,3 +11,4 @@ Read them in order; each ends with "check yourself" questions.
 | 03 | [Worker skeleton](03-worker-skeleton.md) | V8 isolates, bindings, compatibility date, Hono, testing in workerd, pnpm workspace, supply-chain safety |
 | 04 | [Web skeleton](04-web-skeleton.md) | SPA vs SSR, Vite dev/build, hashed assets, React basics, jsdom + Testing Library, Rules of Hooks, engines |
 | 05 | [Agent skeleton](05-agent-skeleton.md) | Why Python, uv and virtual envs, pyproject, lockfile + --locked, ruff, pytest parametrize, slug guessing |
+| 06 | [CI workflow](06-ci-workflow.md) | Runners/jobs/steps, Makefile as source of truth, path filters, gate job, token permissions, SHA pinning, caching |
