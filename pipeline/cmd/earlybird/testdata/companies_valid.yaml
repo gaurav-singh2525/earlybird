@@ -1,0 +1,18 @@
+# Two valid entries (fictional companies).
+- id: acme
+  name: Acme Labs
+  domain: acme.com
+  ats: greenhouse
+  board: acme
+  region_hint: india
+  added_by: seed
+  verified_at: 2026-12-01
+
+- id: globex
+  name: Globex
+  domain: globex.io
+  ats: recruitee
+  board: globex
+  region_hint: global
+  added_by: maintainer
+  verified_at: 2026-11-15

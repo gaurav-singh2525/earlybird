@@ -58,7 +58,7 @@ flowchart LR
 
 | Component | Runs on | Responsibility | Code | Status |
 | --- | --- | --- | --- | --- |
-| `earlybird` CLI | GitHub Actions | `poll`, `extract`, `publish`, `notify`, `validate-companies`, `validate-board`, `eval` | [`pipeline/`](../pipeline/) (Go) | Skeleton: subcommands stubbed |
+| `earlybird` CLI | GitHub Actions | `poll`, `extract`, `publish`, `notify`, `validate-companies`, `validate-board`, `eval` | [`pipeline/`](../pipeline/) (Go) | `validate-companies` done; other subcommands stubbed |
 | Poll workflow | GitHub Actions, every 15 min | `poll → extract → publish → notify` in one job with a time budget | `.github/workflows/poll.yml` | Planned (Phase 2) |
 | Onboarding agent | GitHub Actions, hourly | Finds a requested company's job board; opens a PR with evidence | [`agent/`](../agent/) (Python) | Skeleton: slug guessing |
 | Web app | Cloudflare Pages | Feed and filters, job tracker, alert builder, request form, application helper | [`web/`](../web/) (React, Vite) | Skeleton: app shell |

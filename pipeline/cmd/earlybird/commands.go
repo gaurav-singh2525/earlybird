@@ -37,7 +37,7 @@ func commands() []command {
 		stub("extract", "Extract structured fields for relevant jobs (rules, then LLM)", "Phase 4"),
 		stub("publish", "Write public snapshots, per-job JSON and RSS to R2", "Phase 5"),
 		stub("notify", "Send Telegram alerts and channel posts for new matches", "Phase 6"),
-		stub("validate-companies", "Check data/companies.yaml (schema, duplicates)", "Phase 1"),
+		{name: "validate-companies", summary: "Check data/companies.yaml (schema, duplicates)", run: runValidateCompanies},
 		stub("validate-board", "Check that one ATS board exists and returns jobs", "Phase 2"),
 		stub("eval", "Measure extraction accuracy on the labelled set", "Phase 4"),
 	}

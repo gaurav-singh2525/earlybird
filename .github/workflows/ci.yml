@@ -65,7 +65,7 @@ jobs:
             if grep -qE -e "$1" -e "$shared" <<<"$changed"; then echo true; else echo false; fi
           }
           {
-            echo "go=$(match '^pipeline/')"
+            echo "go=$(match '^(pipeline|data)/')"
             echo "ts=$(match '^(worker/|web/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|eslint\.config\.js$|\.prettier|\.nvmrc$)')"
             echo "agent=$(match '^agent/')"
           } | tee -a "$GITHUB_OUTPUT"
@@ -90,6 +90,8 @@ jobs:
       - run: make lint-go
       - run: make test-go
       - run: make build-go
+      # data/ is validated by the Go CLI, so it rides on this job.
+      - run: make lint-data
 
   ts:
     name: TypeScript (worker, web)

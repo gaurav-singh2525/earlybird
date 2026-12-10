@@ -10,7 +10,7 @@ AGENT_DIR := agent
 # --locked: fail if uv.lock is out of date instead of silently re-resolving it.
 UV := uv run --locked
 
-.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker build lint-web test-web build-web dev-web lint-agent test-agent fmt-agent
+.PHONY: help setup lint test fmt lint-go test-go build-go fmt-go lint-ts fmt-ts lint-worker test-worker dev-worker build lint-web test-web build-web dev-web lint-agent test-agent fmt-agent lint-data
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -22,7 +22,7 @@ setup: ## Install dependencies (pnpm workspace, agent venv; Go fetches modules o
 	pnpm install
 	cd $(AGENT_DIR) && uv sync --locked
 
-lint: lint-go lint-ts lint-worker lint-web lint-agent ## Lint every component
+lint: lint-go lint-ts lint-worker lint-web lint-agent lint-data ## Lint every component (and data/)
 
 test: test-go test-worker test-web test-agent ## Test every component
 
@@ -46,6 +46,11 @@ build-go: ## Go: build the earlybird binary into pipeline/bin/
 
 fmt-go: ## Go: format all Go files in place
 	cd $(GO_DIR) && gofmt -w .
+
+# ---- Data files (validated by the Go CLI) -----------------------------------
+
+lint-data: build-go ## Data: validate data/companies.yaml (schema, duplicates)
+	$(GO_DIR)/bin/earlybird validate-companies -file data/companies.yaml
 
 # ---- TypeScript (shared by worker/ and web/) ---------------------------------
 

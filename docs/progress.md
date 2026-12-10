@@ -11,9 +11,9 @@ This file is the memory of the project. Read the **Resume here** block first.
 | **Started** | 2026-12-06 |
 | **Target** | Core product in ~25 days (see the schedule below) |
 | **Current phase** | Phase 1: specification, seed data and repo |
-| **Last finished chunk** | 1.5: `docs/architecture.md`, ADR-0001, ADR-0002 (`docs/learn/07-architecture-and-adrs.md`); on branch `docs/architecture`, awaiting review |
-| **Next chunk** | 1.6: `data/companies.yaml` schema + `earlybird validate-companies` |
-| **Waiting on the user** | Review the ADR wording (they state the maintainer's decisions); commit approval; push + PR + squash-merge; go-ahead for 1.6. Optional: `nvm install 24` |
+| **Last finished chunk** | 1.6: `companies.yaml` schema + `earlybird validate-companies` (`docs/learn/08-validate-companies.md`); on branch `feat/validate-companies`, awaiting review |
+| **Next chunk** | 1.7: `data/cities.yaml`, `data/skills.yaml` first versions (+ validation) |
+| **Waiting on the user** | Review + commit approval for 1.6; push + PR + squash-merge; go-ahead for 1.7. Optional: `nvm install 24` |
 
 ### Open questions
 
@@ -81,6 +81,9 @@ If we fall behind, cut in this order: Phase 8 on-device AI → Phase 7 agent (ke
 | 2026-12-09 | `main` protected by ruleset: PR required (0 approvals), `CI result` required (GitHub Actions source, up to date), linear history, squash/rebase only, no force push/deletion; admin bypass for PRs only | Every change passes CI; solo maintainer can still merge; history never rewritten |
 | 2026-12-09 | ADRs: Nygard format + "Alternatives considered", append-only (supersede, never rewrite); index + template in `docs/adr/README.md` | Keeps the reasoning history; answers "why not X?" up front |
 | 2026-12-09 | `docs/architecture.md` is the current-state map (status column per component); blueprint stays the spec | One question per document, so neither goes stale |
+| 2026-12-09 | YAML library `go.yaml.in/yaml/v3` v3.0.6, not `gopkg.in/yaml.v3` (blueprint §5 updated) | Original repo archived since 2022; same API, maintained by the YAML org |
+| 2026-12-09 | `companies.yaml` rules: all fields strings; unknown keys rejected; `(ats, board)` unique case-insensitively; `domain` not unique; board charset allowlist (DNS label for Recruitee/Workable); `verified_at` ≤ today + 1 day | Avoid YAML implicit typing; catch typos; no double polling; board is part of a URL; IST vs UTC |
+| 2026-12-09 | Validation reports all problems as `path:line: …`; board reachability deferred to `validate-board` (Phase 2) | One CI run shows everything; schema check stays offline and deterministic |
 | 2026-12-06 | Empty component folders are not pre-created; each appears with real content in its chunk | Avoids placeholder noise |
 
 ---
@@ -99,7 +102,7 @@ Chunks:
 - [x] 1.3c Agent skeleton: Python 3.12 via uv, pytest, ruff, one test
 - [x] 1.4 CI workflow (`ci.yml`) running lint + tests for Go, TS, Python
 - [x] 1.5 `docs/architecture.md`, ADR-0001 (zero cost), ADR-0002 (official ATS APIs only)
-- [ ] 1.6 `data/companies.yaml` schema + `earlybird validate-companies`
+- [x] 1.6 `data/companies.yaml` schema + `earlybird validate-companies`
 - [ ] 1.7 `data/cities.yaml`, `data/skills.yaml` first versions
 - [ ] 1.8 `scripts/seed_candidates.py` (probe ATS slugs, output review CSV)
 - [ ] 1.9 Interview guide `docs/research/guide.md` + labelling helper
@@ -293,3 +296,16 @@ Acceptance: 7 days of runs with ≥ 95% success; CI green; public URLs live; 100
   rendered (check the GitHub preview on the PR).
 - Learned: documentation layering, ADR format and append-only rule, decoupling through data,
   defending each decision against its strongest objection.
+
+### 2026-12-09: session 4 (continued), chunk 1.6
+
+- `pipeline/internal/companies`: `Company`, `Parse` (yaml.Node tree → line numbers; unknown/duplicate keys,
+  type errors), `Validate` (formats, enums, duplicates, future dates; `today` injected), `Problem`.
+- `earlybird validate-companies [-file]`: prints `path:line: company "id": field: msg`, exit 1 on problems.
+- `data/companies.yaml`: schema header, no entries yet (seeded in 1.8). `make lint-data` (part of `make lint`);
+  CI Go job runs it and now also triggers on `data/`.
+- Verified: probe of yaml/v3 typing behaviour before relying on it; 10 valid + 38 problem cases + exact CLI
+  output tests; 3 deliberate mutations each caught; coverage 99% (`companies`), 92% (CLI);
+  `make lint/test/build` green; actionlint clean.
+- Learned: config in git vs DB, report-all validation, YAML implicit typing, allowlists for URL parts,
+  checking a dependency is maintained, mutation checks.
